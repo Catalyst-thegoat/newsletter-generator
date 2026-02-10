@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Dashboard - Newsletter Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: { 400: '#c084fc', 500: '#a855f7', 600: '#9333ea' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #2e1065 100%); }
+        .glass { background: rgba(255,255,255,0.05); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); }
+        .glass-hover:hover { background: rgba(255,255,255,0.08); }
+        .glow { box-shadow: 0 0 40px rgba(168, 85, 247, 0.2); }
+        .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -12px rgba(168, 85, 247, 0.2); }
+        .newsletter-bg { background: linear-gradient(to bottom, #fff 0%, #f9fafb 100%); }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen text-white">
+    <!-- Sidebar -->
+    <aside class="fixed left-0 top-0 bottom-0 w-64 glass border-r border-white/10 p-6">
+        <div class="flex items-center gap-3 mb-10">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center text-xl">📰</div>
+            <div>
+                <div class="font-bold">Newsletter</div>
+                <div class="text-xs text-gray-400">Generator</div>
+            </div>
+        </div>
+        <nav class="space-y-2">
+            <a href="/dashboard" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/10 text-white">
+                <span class="text-lg">📊</span> Dashboard
+            </a>
+            <a href="/dashboard" class="flex items-center gap-3 px-4 py-3 rounded-xl glass glass-hover text-gray-300 hover:text-white">
+                <span class="text-lg">📝</span> Newsletters
+            </a>
+            <a href="/dashboard" class="flex items-center gap-3 px-4 py-3 rounded-xl glass glass-hover text-gray-300 hover:text-white">
+                <span class="text-lg">👥</span> Subscribers
+            </a>
+            <a href="/dashboard" class="flex items-center gap-3 px-4 py-3 rounded-xl glass glass-hover text-gray-300 hover:text-white">
+                <span class="text-lg">📈</span> Analytics
+            </a>
+            <a href="/dashboard" class="flex items-center gap-3 px-4 py-3 rounded-xl glass glass-hover text-gray-300 hover:text-white">
+                <span class="text-lg">📅</span> Schedule
+            </a>
+            <a href="/dashboard" class="flex items-center gap-3 px-4 py-3 rounded-xl glass glass-hover text-gray-300 hover:text-white">
+                <span class="text-lg">⚙️</span> Settings
+            </a>
+        </nav>
+        <div class="absolute bottom-6 left-6 right-6">
+            <div class="glass rounded-xl p-4">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center text-sm">👤</div>
+                    <div>
+                        <div class="font-medium text-sm">Starter Plan</div>
+                        <div class="text-xs text-gray-400">127/500 subscribers</div>
+                    </div>
+                </div>
+                <a href="/pro" class="block w-full py-2 text-center rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-xs font-medium">Upgrade</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="ml-64 p-8">
+        <!-- Header -->
+        <header class="flex items-center justify-between mb-8">
+            <div>
+                <h1 class="text-2xl font-bold">Dashboard</h1>
+                <p class="text-gray-400">Welcome back! Here's your newsletter overview.</p>
+            </div>
+            <button class="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 font-medium glow card-hover">
+                + New Newsletter
+            </button>
+        </header>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="glass rounded-2xl p-6 card-hover">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-gray-400">Total Sent</span>
+                    <span class="text-2xl">📧</span>
+                </div>
+                <div class="text-3xl font-bold" id="totalSent">47</div>
+                <div class="text-sm text-purple-400 mt-2">↑ 8 this month</div>
+            </div>
+            <div class="glass rounded-2xl p-6 card-hover">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-gray-400">Avg Open Rate</span>
+                    <span class="text-2xl">👁️</span>
+                </div>
+                <div class="text-3xl font-bold" id="openRate">42%</div>
+                <div class="text-sm text-green-400 mt-2">↑ 3% from last month</div>
+            </div>
+            <div class="glass rounded-2xl p-6 card-hover">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-gray-400">Subscribers</span>
+                    <span class="text-2xl">👥</span>
+                </div>
+                <div class="text-3xl font-bold" id="subscribers">127</div>
+                <div class="text-sm text-green-400 mt-2">↑ 23 this month</div>
+            </div>
+            <div class="glass rounded-2xl p-6 card-hover">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-gray-400">Click Rate</span>
+                    <span class="text-2xl">🖱️</span>
+                </div>
+                <div class="text-3xl font-bold" id="clickRate">8.5%</div>
+                <div class="text-sm text-green-400 mt-2">↑ 1.2% from last month</div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid lg:grid-cols-2 gap-6 mb-8">
+            <div class="glass rounded-2xl p-6">
+                <h3 class="text-lg font-bold mb-6">Email Performance</h3>
+                <canvas id="performanceChart" height="250"></canvas>
+            </div>
+            <div class="glass rounded-2xl p-6">
+                <h3 class="text-lg font-bold mb-6">Subscriber Growth</h3>
+                <canvas id="growthChart" height="250"></canvas>
+            </div>
+        </div>
+
+        <!-- Recent Newsletters -->
+        <div class="glass rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-lg font-bold">Recent Newsletters</h3>
+                <a href="/dashboard" class="text-purple-400 text-sm hover:text-purple-300">View All →</a>
+            </div>
+            <div class="space-y-4">
+                <div class="newsletter-bg rounded-xl p-4 border border-white/5 hover:border-purple-500/30 transition cursor-pointer">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-3">
+                            <span class="px-2 py-1 rounded bg-purple-100 text-purple-600 text-xs font-medium">Sent</span>
+                            <span class="font-medium text-gray-900">Weekly Tips: 5 Productivity Hacks</span>
+                        </div>
+                        <span class="text-gray-400 text-sm">2 days ago</span>
+                    </div>
+                    <div class="flex items-center gap-6 text-sm text-gray-500">
+                        <span>👁️ 42% opens</span>
+                        <span>🖱️ 8% clicks</span>
+                        <span>👥 127 sent</span>
+                    </div>
+                </div>
+                <div class="newsletter-bg rounded-xl p-4 border border-white/5 hover:border-purple-500/30 transition cursor-pointer">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-3">
+                            <span class="px-2 py-1 rounded bg-purple-100 text-purple-600 text-xs font-medium">Sent</span>
+                            <span class="font-medium text-gray-900">Announcing: New Feature Launch</span>
+                        </div>
+                        <span class="text-gray-400 text-sm">1 week ago</span>
+                    </div>
+                    <div class="flex items-center gap-6 text-sm text-gray-500">
+                        <span>👁️ 38% opens</span>
+                        <span>🖱️ 12% clicks</span>
+                        <span>👥 125 sent</span>
+                    </div>
+                </div>
+                <div class="newsletter-bg rounded-xl p-4 border border-white/5 hover:border-purple-500/30 transition cursor-pointer">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-3">
+                            <span class="px-2 py-1 rounded bg-yellow-100 text-yellow-600 text-xs font-medium">Draft</span>
+                            <span class="font-medium text-gray-900">Monthly Roundup: February 2024</span>
+                        </div>
+                        <span class="text-gray-400 text-sm">In progress</span>
+                    </div>
+                    <div class="flex items-center gap-6 text-sm text-gray-500">
+                        <span>📝 AI generating...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid md:grid-cols-4 gap-6 mt-8">
+            <div class="glass rounded-2xl p-6 card-hover cursor-pointer">
+                <div class="text-3xl mb-4">📝</div>
+                <h4 class="font-bold mb-2">Create Newsletter</h4>
+                <p class="text-gray-400 text-sm">Write with AI assistance</p>
+            </div>
+            <div class="glass rounded-2xl p-6 card-hover cursor-pointer">
+                <div class="text-3xl mb-4">👥</div>
+                <h4 class="font-bold mb-2">Import Subscribers</h4>
+                <p class="text-gray-400 text-sm">Upload your CSV list</p>
+            </div>
+            <div class="glass rounded-2xl p-6 card-hover cursor-pointer">
+                <div class="text-3xl mb-4">📊</div>
+                <h4 class="font-bold mb-2">View Reports</h4>
+                <p class="text-gray-400 text-sm">Deep dive analytics</p>
+            </div>
+            <div class="glass rounded-2xl p-6 card-hover cursor-pointer">
+                <div class="text-3xl mb-4">🔗</div>
+                <h4 class="font-bold mb-2">Integrations</h4>
+                <p class="text-gray-400 text-sm">Connect your tools</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Performance Chart
+        new Chart(document.getElementById('performanceChart'), {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                datasets: [{
+                    label: 'Open Rate',
+                    data: [35, 38, 41, 42],
+                    borderColor: '#a855f7',
+                    backgroundColor: 'rgba(168, 85, 247, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }, {
+                    label: 'Click Rate',
+                    data: [6, 7, 8, 8.5],
+                    borderColor: '#ec4899',
+                    backgroundColor: 'rgba(236, 72, 153, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { labels: { color: '#9ca3af' } }
+                },
+                scales: {
+                    x: { ticks: { color: '#9ca3af' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                    y: { ticks: { color: '#9ca3af' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                }
+            }
+        });
+
+        // Growth Chart
+        new Chart(document.getElementById('growthChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'New Subscribers',
+                    data: [15, 22, 18, 35, 28, 23],
+                    backgroundColor: 'rgba(168, 85, 247, 0.8)',
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { labels: { color: '#9ca3af' } }
+                },
+                scales: {
+                    x: { ticks: { color: '#9ca3af' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                    y: { ticks: { color: '#9ca3af' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
